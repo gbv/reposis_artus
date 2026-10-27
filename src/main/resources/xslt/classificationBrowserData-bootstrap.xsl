@@ -28,9 +28,11 @@
     <xsl:variable name="maxResults">
       <xsl:value-of select="category[not(@numResults &lt; following-sibling::category/@numResults)]/@numResults" />
     </xsl:variable>
-    <xsl:variable name="core">
-      <xsl:call-template name="getClassBrowserSolrCore" />
+    <!-- START artus adaptions: Add a variable for solr handler -->
+    <xsl:variable name="handler">
+      <xsl:call-template name="getClassBrowserSolrHandler" />
     </xsl:variable>
+    <!-- END artus adaptions -->
 
     <ul class="cbList">
       <xsl:for-each select="category">
@@ -50,7 +52,10 @@
           <xsl:apply-templates select="@numLinks" mode="formatCount">
             <xsl:with-param name="maxCount" select="$maxLinks" />
           </xsl:apply-templates>
-          <a onclick="return startSearch('{$ServletsBaseURL}solr{$core}?','{@query}','{../@webpage}','{../@parameters}');" href="{$ServletsBaseURL}solr{$core}?{@query}&amp;mask={../@webpage}&amp;{../@parameters}">
+          <!-- START artus adaptions: Add handler instead of using /select-->
+          <a onclick="return startSearch('{$ServletsBaseURL}solr{$handler}?','{@query}','{../@webpage}','{../@parameters}');" href="{$ServletsBaseURL}solr{$handler}?{@query}&amp;mask={../@webpage}&amp;{../@parameters}">
+     <!-- <a onclick="return startSearch('{$ServletsBaseURL}solr/select?','{@query}','{../@webpage}','{../@parameters}');" href="{$ServletsBaseURL}solr/select?{@query}&amp;mask={../@webpage}&amp;{../@parameters}"> -->
+          <!-- END artus adaptions -->
             <xsl:value-of select="label" />
           </a>
           <xsl:if test="uri">
@@ -91,8 +96,9 @@
   </xsl:template>
 
 
+  <!-- START artus adaptions: Add new template to check whether to use /select or /selectPublic -->
 
-  <xsl:template name="getClassBrowserSolrCore">
+  <xsl:template name="getClassBrowserSolrHandler">
     <xsl:choose>
       <xsl:when test="mcracl:is-current-user-in-role('editor') or mcracl:is-current-user-in-role('admin') or mcracl:is-current-user-in-role('submitter')">
         <xsl:text>/select</xsl:text>
@@ -102,6 +108,7 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- END artus adaptions -->
 
 
 

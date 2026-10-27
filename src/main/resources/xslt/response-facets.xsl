@@ -9,6 +9,7 @@
   <xsl:variable name="facetProperties" select="document(concat('property:','MIR.Response.Facet.*'))"/>
 
   <xsl:template name="facets">
+    <!-- START artus adaptions: Add timebar Facet -->
 
     <!-- ========================= -->
     <!-- TIMEBAR FACET (FIRST)     -->
@@ -33,6 +34,7 @@
         </div>
       </div>
     </div>
+    <!-- END artus adaptions -->
     <xsl:for-each select="/response/lst[@name='facet_counts']/lst[@name='facet_fields']/*">
       <xsl:variable name="facet_name" select="self::node()/@name"/>
 
