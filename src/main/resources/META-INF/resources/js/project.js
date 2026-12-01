@@ -9,20 +9,19 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // activate empty search on start page
-    document.getElementById("project-searchMainPage")?.addEventListener("submit", function (evt) {
+    document.getElementById("project-searchMainPage")?.addEventListener("submit", function () {
         this.querySelectorAll("input, select, textarea, button").forEach(function (el) {
             if (!el.value) {
                 el.disabled = true;
             }
         });
-        return true;
     });
 
 
     // We do not want to use the standard action mapping for adding reviews with "create-child"
-    $("a[href*='editor-admins.xed'], a[href*='editor-dynamic.xed']").each(function ()  {
+    document.querySelectorAll("a[href*='editor-admins.xed'], a[href*='editor-dynamic.xed']").forEach(function (a) {
         try {
-            const url = new URL(a.getAttribute("href"));
+            const url = new URL(a.getAttribute("href"), window.location.href);
             if (
                 (url.pathname.endsWith("editor-admins.xed") || url.pathname.endsWith("editor-dynamic.xed")) &&
                 url.searchParams.has("relatedItemId") &&
