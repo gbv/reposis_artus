@@ -9,6 +9,7 @@
 <xsl:stylesheet version="3.0"
                 xmlns:mcrproperty="http://www.mycore.de/xslt/property"
                 xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:mcracl="http://www.mycore.de/xslt/acl"
                 exclude-result-prefixes="#all">
 
   <xsl:output method="xml" omit-xml-declaration="yes" />
@@ -93,7 +94,7 @@
 
   <xsl:template name="getClassBrowserSolrCore">
     <xsl:choose>
-      <xsl:when test="mcrxsl:isCurrentUserInRole('editor') or mcrxsl:isCurrentUserInRole('admin') or mcrxsl:isCurrentUserInRole('submitter')">
+      <xsl:when test="mcracl:is-current-user-in-role('editor') or mcracl:is-current-user-in-role('admin') or mcracl:is-current-user-in-role('submitter')">
         <xsl:text>/select</xsl:text>
       </xsl:when>
       <xsl:otherwise>
