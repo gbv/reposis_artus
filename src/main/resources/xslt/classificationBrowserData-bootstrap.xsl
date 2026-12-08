@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="UTF-8"?>
 
 <!--
   XSL to transform XML output from MCRClassificationBrowser servlet to
@@ -6,33 +6,33 @@
   data of all child categories of the requested node.
 -->
 
-<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-                xmlns:i18n="xalan://org.mycore.services.i18n.MCRTranslation"
-                xmlns:mcrxsl="xalan://org.mycore.common.xml.MCRXMLFunctions"
-                xmlns:xalan="http://xml.apache.org/xalan" exclude-result-prefixes="xalan i18n mcrxsl">
-  <xsl:param name="WebApplicationBaseURL" />
-  <xsl:param name="ServletsBaseURL" />
-  <xsl:param name="template" />
-
-  <xsl:param name="MCR.classbrowser.folder.closed" select="'fas fa-expand'" />
-  <xsl:param name="MCR.classbrowser.folder.open" select="'fas fa-compress'" />
-  <xsl:param name="MCR.classbrowser.folder.leaf" select="'fas fa-square'" />
+<xsl:stylesheet version="3.0"
+                xmlns:mcrproperty="http://www.mycore.de/xslt/property"
+                xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:mcracl="http://www.mycore.de/xslt/acl"
+                exclude-result-prefixes="#all">
 
   <xsl:output method="xml" omit-xml-declaration="yes" />
 
+  <xsl:include href="default-parameters.xsl" />
+  <xsl:include href="xslInclude:functions" />
+
+
   <xsl:template match="/classificationBrowserData">
-    <xsl:variable name="folder.closed" select="$MCR.classbrowser.folder.closed" />
-    <xsl:variable name="folder.open" select="$MCR.classbrowser.folder.open" />
-    <xsl:variable name="folder.leaf" select="$MCR.classbrowser.folder.leaf" />
+    <xsl:variable name="folder.closed" select="mcrproperty:one('MCR.classbrowser.folder.closed')" />
+    <xsl:variable name="folder.open" select="mcrproperty:one('MCR.classbrowser.folder.open')" />
+    <xsl:variable name="folder.leaf" select="mcrproperty:one('MCR.classbrowser.folder.leaf')" />
     <xsl:variable name="maxLinks">
       <xsl:value-of select="category[not(@numLinks &lt; following-sibling::category/@numLinks)]/@numLinks" />
     </xsl:variable>
     <xsl:variable name="maxResults">
       <xsl:value-of select="category[not(@numResults &lt; following-sibling::category/@numResults)]/@numResults" />
     </xsl:variable>
-    <xsl:variable name="core">
-      <xsl:call-template name="getClassBrowserSolrCore" />
+    <!-- START artus adaptions: Add a variable for solr handler -->
+    <xsl:variable name="handler">
+      <xsl:call-template name="getClassBrowserSolrHandler" />
     </xsl:variable>
+    <!-- END artus adaptions -->
 
     <ul class="cbList">
       <xsl:for-each select="category">
@@ -52,7 +52,10 @@
           <xsl:apply-templates select="@numLinks" mode="formatCount">
             <xsl:with-param name="maxCount" select="$maxLinks" />
           </xsl:apply-templates>
-          <a onclick="return startSearch('{$ServletsBaseURL}solr{$core}?','{@query}','{../@webpage}','{../@parameters}');" href="{$ServletsBaseURL}solr{$core}?{@query}&amp;mask={../@webpage}&amp;{../@parameters}">
+          <!-- START artus adaptions: Add handler instead of using /select-->
+          <a onclick="return startSearch('{$ServletsBaseURL}solr{$handler}?','{@query}','{../@webpage}','{../@parameters}');" href="{$ServletsBaseURL}solr{$handler}?{@query}&amp;mask={../@webpage}&amp;{../@parameters}">
+     <!-- <a onclick="return startSearch('{$ServletsBaseURL}solr/select?','{@query}','{../@webpage}','{../@parameters}');" href="{$ServletsBaseURL}solr/select?{@query}&amp;mask={../@webpage}&amp;{../@parameters}"> -->
+          <!-- END artus adaptions -->
             <xsl:value-of select="label" />
           </a>
           <xsl:if test="uri">
@@ -93,9 +96,11 @@
   </xsl:template>
 
 
-  <xsl:template name="getClassBrowserSolrCore">
+  <!-- START artus adaptions: Add new template to check whether to use /select or /selectPublic -->
+
+  <xsl:template name="getClassBrowserSolrHandler">
     <xsl:choose>
-      <xsl:when test="mcrxsl:isCurrentUserInRole('editor') or mcrxsl:isCurrentUserInRole('admin') or mcrxsl:isCurrentUserInRole('submitter')">
+      <xsl:when test="mcracl:is-current-user-in-role('editor') or mcracl:is-current-user-in-role('admin') or mcracl:is-current-user-in-role('submitter')">
         <xsl:text>/select</xsl:text>
       </xsl:when>
       <xsl:otherwise>
@@ -103,6 +108,7 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- END artus adaptions -->
 
 
 
